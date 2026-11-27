@@ -36,8 +36,8 @@ Scope {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         implicitWidth: Theme.panelWidth + Theme.barSide + room
-        // Over the click-away veil on niri
-        WlrLayershell.layer: Compositor.niri ? WlrLayer.Overlay : WlrLayer.Top
+        // Over the click-away veil on niri and Plasma
+        WlrLayershell.layer: Compositor.decor ? WlrLayer.Overlay : WlrLayer.Top
         WlrLayershell.namespace: `etea:panel-${root.side}`
         WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         margins.top: Theme.barOnTop ? Theme.barReserve + 6 : 6

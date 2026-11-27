@@ -41,6 +41,23 @@ Scope {
         { mods: 0, key: "", keys: Lang.t("4 doigts ↑ ↓"), label: Lang.t("Orbite") }
     ]
 
+    // On Plasma, the ones scripts/kwin/etea.js gives KWin, and KWin's own for the desktops
+    readonly property var plasmaOwn: [
+        { keys: "Super", label: Lang.t("Ouvrir le lanceur") },
+        { keys: `Super + ${Lang.t("Espace")}`, label: Lang.t("Ouvrir le lanceur") },
+        { keys: "Super + 1 … 9", label: Lang.t("Aller à un bureau (raccourcis de KWin)") },
+        { keys: "Super + L", label: Lang.t("Verrouiller") },
+        { keys: "Super + A", label: Lang.t("Panneau de gauche") },
+        { keys: "Super + N", label: Lang.t("Panneau de droite") },
+        { keys: "Super + V", label: Lang.t("Presse-papiers") },
+        { keys: `Super + ${Lang.t("Maj")} + S`, label: Lang.t("Capture") },
+        { keys: "Super + I", label: Lang.t("Réglages") },
+        { keys: "Ctrl + Super + T", label: Lang.t("Fond d'écran") },
+        { keys: `Super + ${Lang.t("Échap")}`, label: Lang.t("Session") },
+        { keys: "Super + /", label: Lang.t("Ces raccourcis") },
+        { keys: Lang.t("Réglages du système › Raccourcis › KWin"), label: Lang.t("Les changer") }
+    ]
+
     readonly property var shown: {
         const wanted = search.trim().toLowerCase();
         if (!wanted)
@@ -108,7 +125,7 @@ Scope {
 
     function build(binds) {
         const taken = own.map(bind => `${bind.mods} ${bind.key}`);
-        const found = [{ name: "ETEA", binds: own }];
+        const found = [{ name: "ETEA", binds: Compositor.plasma ? plasmaOwn : own }];
         for (const bind of binds) {
             if (!bind.description || taken.includes(`${bind.modmask} ${bind.key}`))
                 continue;
@@ -126,7 +143,10 @@ Scope {
         if (!open)
             return;
         search = "";
-        reader.running = true;
+        if (Compositor.plasma)
+            build([]);
+        else
+            reader.running = true;
     }
 
     GlobalShortcut {

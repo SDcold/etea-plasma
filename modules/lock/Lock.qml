@@ -48,12 +48,16 @@ Scope {
         readCaps();
     }
 
-    // Asked for a lock while Settings say hyprlock: hand over straight away
+    // Asked for a lock while Settings say hyprlock: hand over straight away. On Plasma KWin
+    // keeps locking for its own screen locker (no ext-session-lock), so it always gets it.
     Connections {
         target: Menus
 
         function onLockedChanged() {
-            if (Menus.locked && Config.lockWith === "hyprlock") {
+            if (Menus.locked && Compositor.plasma) {
+                Menus.locked = false;
+                hyprlock.exec(["loginctl", "lock-session"]);
+            } else if (Menus.locked && Config.lockWith === "hyprlock") {
                 Menus.locked = false;
                 hyprlock.exec(["sh", "-c", "pidof hyprlock || hyprlock"]);
             }
@@ -314,11 +318,11 @@ Scope {
     Process {
         id: caps
 
-        command: Compositor.niri ? ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness 2>/dev/null"] : ["hyprctl", "devices", "-j"]
+        command: Compositor.decor ? ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness 2>/dev/null"] : ["hyprctl", "devices", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.capsLock = Compositor.niri ? text.split("\n").some(line => Number(line) > 0) : JSON.parse(text).keyboards.some(keyboard => keyboard.capsLock);
+                    root.capsLock = Compositor.decor ? text.split("\n").some(line => Number(line) > 0) : JSON.parse(text).keyboards.some(keyboard => keyboard.capsLock);
                 } catch (error) {}
             }
         }

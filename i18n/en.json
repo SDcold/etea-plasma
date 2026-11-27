@@ -641,5 +641,8 @@
     "Miroir": "Mirror",
     "Points": "Dots",
     "Halo": "Halo",
-    "Anneau": "Ring"
+    "Anneau": "Ring",
+    "Aller à un bureau (raccourcis de KWin)": "Go to a desktop (KWin's shortcuts)",
+    "Réglages du système › Raccourcis › KWin": "System Settings › Shortcuts › KWin",
+    "Les changer": "Change them"
 }

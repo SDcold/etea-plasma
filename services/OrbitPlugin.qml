@@ -15,7 +15,7 @@ Singleton {
     property real version: 0
     property bool swipeOpen: true // the fingers turn pages, unless the planet is up in orbit
     // Page changes are the plugin's to draw, as long as the planet is the transition
-    readonly property bool turns: loaded && !Compositor.niri && Config.pageTransition === "planet"
+    readonly property bool turns: loaded && Compositor.hyprland && Config.pageTransition === "planet"
     // From 0.2 it follows the fingers too
     readonly property bool swipes: turns && version >= 0.2
 
@@ -45,7 +45,7 @@ Singleton {
     }
 
     function look() {
-        if (Compositor.niri)
+        if (!Compositor.hyprland)
             return;
         finder.running = false;
         finder.running = true;

@@ -134,7 +134,7 @@ Singleton {
             found.push({ kind: "sum", label: `= ${result}`, icon: asset("search"), value: String(result) });
 
         const windows = [];
-        for (const window of Compositor.niri ? Compositor.niriWindows : Hyprland.toplevels.values) {
+        for (const window of Compositor.decor ? Compositor.windows : Hyprland.toplevels.values) {
             const title = window.title ?? "", kind = window.lastIpcObject?.class ?? window.app_id ?? "";
             if (title.toLowerCase().includes(wanted) || kind.toLowerCase().includes(wanted)) {
                 // Without a class Hyprland can't say which app it is, and a guess goes badly wrong
@@ -176,8 +176,8 @@ Singleton {
             launch(entry.app);
             break;
         case "window":
-            if (Compositor.niri) {
-                Compositor.niriAction(["focus-window", "--id", String(entry.window.id)]);
+            if (Compositor.decor) {
+                Compositor.focusWindow(entry.window.id);
                 break;
             }
             Planet.request(entry.window.workspace?.id ?? Planet.current);
@@ -191,7 +191,7 @@ Singleton {
             Qt.openUrlExternally(`https://duckduckgo.com/?q=${encodeURIComponent(entry.query)}`);
             break;
         case "command":
-            if (Compositor.niri)
+            if (Compositor.decor)
                 Quickshell.execDetached(["sh", "-c", entry.command]);
             else
                 Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(entry.command)})`);

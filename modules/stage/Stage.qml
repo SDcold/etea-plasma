@@ -309,7 +309,7 @@ Variants {
         // stays bound to the output
         Loader {
             anchors.fill: parent
-            active: !Compositor.niri
+            active: !Compositor.decor
 
             sourceComponent: Item {
                 WindowFrames {

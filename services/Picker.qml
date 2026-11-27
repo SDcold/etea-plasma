@@ -16,7 +16,8 @@ Singleton {
     Process {
         id: picker
 
-        command: ["hyprpicker", "-a", "-f", "hex"]
+        // On Plasma, KWin's own picker, which answers with the colour as (ARGB): copied by hand
+        command: Compositor.plasma ? ["sh", "-c", `value=$(busctl --user --timeout=120 call org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker pick | awk '{print $2}') && [ -n "$value" ] && hex=$(printf '#%06x' $((value & 0xffffff))) && printf %s "$hex" | wl-copy && echo "$hex"`] : ["hyprpicker", "-a", "-f", "hex"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim())

@@ -25,6 +25,11 @@ Scope {
                 Menus.captureOpen = false;
                 return;
             }
+            if (Menus.captureOpen && Compositor.plasma) {
+                Menus.captureOpen = false;
+                root.toggle();
+                return;
+            }
             root.open = Menus.captureOpen;
         }
     }
@@ -76,25 +81,28 @@ Scope {
             Hyprland.refreshToplevels();
     }
 
+    // KWin doesn't let the shell freeze the screen to draw a zone on it (no wlr screencopy),
+    // so on Plasma Spectacle takes the picture, in its own zone mode
+    function toggle() {
+        if (Recorder.recording)
+            Recorder.stop();
+        else if (Compositor.plasma)
+            Quickshell.execDetached(["spectacle", "--region"]);
+        else
+            root.open = !root.open;
+    }
+
     GlobalShortcut {
         appid: "etea"
         name: "capture"
-        onPressed: {
-            if (Recorder.recording)
-                Recorder.stop();
-            else
-                root.open = !root.open;
-        }
+        onPressed: root.toggle()
     }
 
     IpcHandler {
         target: "capture"
 
         function toggle(): void {
-            if (Recorder.recording)
-                Recorder.stop();
-            else
-                root.open = !root.open;
+            root.toggle();
         }
     }
 

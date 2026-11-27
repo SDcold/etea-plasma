@@ -59,9 +59,9 @@ Row {
         }
     }
 
-    // On niri, its own workspaces, as many as it has on this output
+    // On niri and Plasma, their own workspaces, as many as there are on this output
     Repeater {
-        model: Compositor.niri ? Compositor.workspacesOn(root.monitorName) : []
+        model: Compositor.decor ? Compositor.workspacesOn(root.monitorName) : []
 
         Item {
             required property var modelData
@@ -78,7 +78,7 @@ Row {
     }
 
     Repeater {
-        model: Compositor.niri ? 0 : Config.pages
+        model: Compositor.decor ? 0 : Config.pages
 
         Item {
             id: cell

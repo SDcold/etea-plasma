@@ -20,11 +20,17 @@ Singleton {
     signal switched()
 
     function next() {
-        switcher.exec(Compositor.niri ? ["niri", "msg", "action", "switch-layout", "next"] : ["hyprctl", "switchxkblayout", "all", "next"]);
+        if (Compositor.decor)
+            Compositor.switchLayout();
+        else
+            switcher.exec(["hyprctl", "switchxkblayout", "all", "next"]);
     }
 
     function select(index) {
-        switcher.exec(Compositor.niri ? ["niri", "msg", "action", "switch-layout", String(index)] : ["hyprctl", "switchxkblayout", "all", String(index)]);
+        if (Compositor.decor)
+            Compositor.switchLayout(index);
+        else
+            switcher.exec(["hyprctl", "switchxkblayout", "all", String(index)]);
     }
 
     function choose(list) {
@@ -32,9 +38,9 @@ Singleton {
         apply();
     }
 
-    // On niri the layouts come from its own config
+    // On niri and Plasma the layouts come from their own settings
     function apply() {
-        if (!Config.keyboardLayouts.length || Compositor.niri)
+        if (!Config.keyboardLayouts.length || Compositor.decor)
             return;
         applier.exec(["hyprctl", "eval", `hl.config({ input = { kb_layout = "${Config.keyboardLayouts.join(",")}" } })`]);
     }
@@ -109,33 +115,35 @@ Singleton {
     }
 
     // niri says which layouts it has and which one is in use, by name; xkb's list turns
-    // the names back into codes, so it's read again once that list is in
+    // the names back into codes, so it's read again once that list is in. Plasma gives the
+    // codes too.
     function readNiri() {
-        const names = Compositor.niriLayouts.names ?? [];
+        const names = Compositor.layouts.names ?? [];
+        const codes = Compositor.layouts.codes ?? [];
         const before = root.currentName;
-        root.layouts = names.map(name => root.known.find(layout => layout.name === name)?.code ?? name.slice(0, 2).toLowerCase());
-        root.current = Compositor.niriLayouts.current_idx ?? 0;
+        root.layouts = names.map((name, index) => codes[index] || (root.known.find(layout => layout.name === name)?.code ?? name.slice(0, 2).toLowerCase()));
+        root.current = Compositor.layouts.current_idx ?? 0;
         root.currentName = names[root.current] ?? "";
         if (before && root.currentName !== before)
             root.switched();
     }
 
     onKnownChanged: {
-        if (Compositor.niri)
+        if (Compositor.decor)
             readNiri();
     }
 
     Connections {
-        target: Compositor.niri ? Compositor : null
+        target: Compositor.decor ? Compositor : null
 
-        function onNiriLayoutsChanged() {
+        function onLayoutsChanged() {
             root.readNiri();
         }
     }
 
     Component.onCompleted: {
         apply();
-        if (!Compositor.niri)
+        if (!Compositor.decor)
             reader.running = true;
     }
 }

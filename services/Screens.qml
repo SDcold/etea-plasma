@@ -28,7 +28,7 @@ Singleton {
             return "only:" + lit[0].key;
         return outputs.some(output => output.mirror) ? "mirror" : "extend";
     }
-    readonly property bool canMirror: !Compositor.niri
+    readonly property bool canMirror: Compositor.hyprland
     // Every way of showing them, in the order Super+P or the panel's tile goes round them
     readonly property var kinds: several ? ["extend"].concat(canMirror ? ["mirror"] : []).concat(outputs.map(output => "only:" + output.key)) : []
 
@@ -223,6 +223,10 @@ Singleton {
         if (Compositor.niri) {
             for (const [output, want] of told)
                 niriApply(output, want);
+        } else if (Compositor.plasma) {
+            // Turned on before the others go dark, as below
+            told.sort((a, b) => b[1].enabled - a[1].enabled);
+            Quickshell.execDetached(["kscreen-doctor"].concat(...told.map(([output, want]) => plasmaSpec(output, want))));
         } else {
             // Turned on before the others go dark, so there's always one to land on
             told.sort((a, b) => b[1].enabled - a[1].enabled);
@@ -253,6 +257,21 @@ Singleton {
         run(["transform", niriTurns[want.transform] ?? "normal"]);
         if (want.position !== "auto")
             run(["position", "set"].concat(want.position.split("x")));
+    }
+
+    // KScreen's words for each change; its rotations go the other way round from Hyprland's
+    readonly property var plasmaTurns: ["normal", "left", "inverted", "right"]
+
+    function plasmaSpec(output, want) {
+        const at = `output.${output.name}`;
+        if (!want.enabled)
+            return [`${at}.disable`];
+        const spec = [`${at}.enable`, `${at}.scale.${want.scale}`, `${at}.rotation.${plasmaTurns[want.transform % 4]}`];
+        if (want.mode !== "preferred")
+            spec.push(`${at}.mode.${want.mode}`);
+        if (want.position !== "auto")
+            spec.push(`${at}.position.${want.position.replace("x", ",")}`);
+        return spec;
     }
 
     // Asked again while still going, it goes once more as soon as it's done
@@ -288,7 +307,7 @@ Singleton {
     function read(text) {
         let list = [];
         try {
-            list = Compositor.niri ? readNiri(JSON.parse(text)) : readHyprland(JSON.parse(text));
+            list = Compositor.niri ? readNiri(JSON.parse(text)) : Compositor.plasma ? readPlasma(JSON.parse(text)) : readHyprland(JSON.parse(text));
         } catch (error) {
             console.warn("ETEA screens: can't read the outputs,", error);
             return;
@@ -336,6 +355,32 @@ Singleton {
         });
     }
 
+    // kscreen-doctor's view: modes by name, rotations as KScreen's flags
+    function readPlasma(config) {
+        const turns = { 1: 0, 2: 1, 4: 2, 8: 3 };
+        return (config.outputs ?? []).filter(output => output.connected).map(output => {
+            const modes = (output.modes ?? []).map(m => ({ id: m.name, width: m.size.width, height: m.size.height, refresh: m.refreshRate }));
+            const current = modes.find(m => (output.modes ?? []).some(k => k.id === output.currentModeId && k.name === m.id));
+            return {
+                key: output.name,
+                name: output.name,
+                label: "",
+                internal: isInternal(output.name),
+                enabled: output.enabled,
+                width: current?.width ?? output.size?.width ?? 0,
+                height: current?.height ?? output.size?.height ?? 0,
+                refresh: current?.refresh ?? 0,
+                mode: current?.id ?? "",
+                x: output.pos?.x ?? 0,
+                y: output.pos?.y ?? 0,
+                scale: output.scale ?? 1,
+                transform: turns[output.rotation] ?? 0,
+                mirror: "",
+                modes: modes
+            };
+        });
+    }
+
     function readNiri(outputs) {
         const turns = { Normal: 0, _90: 1, _180: 2, _270: 3, Flipped: 4, Flipped90: 5, Flipped180: 6, Flipped270: 7 };
         return Object.values(outputs).map(output => {
@@ -367,7 +412,7 @@ Singleton {
 
         property bool again: false
 
-        command: Compositor.niri ? ["niri", "msg", "--json", "outputs"] : ["hyprctl", "monitors", "all", "-j"]
+        command: Compositor.niri ? ["niri", "msg", "--json", "outputs"] : Compositor.plasma ? ["kscreen-doctor", "-j"] : ["hyprctl", "monitors", "all", "-j"]
         stdout: StdioCollector {
             onStreamFinished: root.read(text)
         }
@@ -408,7 +453,7 @@ Singleton {
         }
     }
 
-    // niri doesn't tell, but the screens Quickshell sees change with it
+    // niri and KWin don't tell, but the screens Quickshell sees change with them
     Connections {
         target: Quickshell
 

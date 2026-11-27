@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// On niri, which has no focus grab, a click anywhere outside a panel or menu closes it:
+// On niri and Plasma, which have no focus grab for the shell, a click anywhere outside a panel or menu closes it:
 // a clear veil over the windows, under the open card, catches that click.
 PanelWindow {
     id: root
@@ -13,7 +13,7 @@ PanelWindow {
     signal clicked()
 
     screen: Compositor.focusedScreen
-    visible: active && Compositor.niri
+    visible: active && Compositor.decor
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top

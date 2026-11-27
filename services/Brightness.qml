@@ -17,7 +17,7 @@ Singleton {
     readonly property real step: 0.05
     readonly property real darkest: 0.25 // the lowest gamma, any darker and nothing reads
     property real dim: 1 // hyprsunset's gamma, 1 when it isn't dimming anything
-    readonly property bool canDim: !Compositor.niri && NightLight.available
+    readonly property bool canDim: Compositor.hyprland && NightLight.available
 
     function set(level) {
         value = Math.max(floor, Math.min(1, level));

@@ -6,9 +6,15 @@ import Quickshell.Io
 import qs.config
 
 // The warm screen for the evening, through hyprsunset. If it isn't running yet, the first
-// press starts it.
+// press starts it. On Plasma it's KWin's own Night Light, held on all the time while it's on.
 Singleton {
     id: root
+
+    // Plasma: KWin's Night Light set to always on, at our warmth, or off
+    function plasmaNight(on, warmth) {
+        writer.exec(["sh", "-c", `kwriteconfig6 --file kwinrc --group NightColor --key Active ${on} && kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant && kwriteconfig6 --file kwinrc --group NightColor --key NightTemperature ${warmth} && qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure`]);
+        settle.restart();
+    }
 
     property bool available: false // hyprsunset is installed
     property bool running: false // and answering through hyprctl
@@ -18,14 +24,19 @@ Singleton {
 
     // Moving the slider while it's on warms the screen right away
     onWarmChanged: {
-        if (on && running) {
+        if (on && running && Compositor.plasma) {
+            plasmaNight(true, warm);
+            temperature = warm;
+        } else if (on && running) {
             writer.exec(["hyprctl", "hyprsunset", "temperature", String(warm)]);
             temperature = warm;
         }
     }
 
     function toggle() {
-        if (running)
+        if (Compositor.plasma)
+            plasmaNight(!on, warm);
+        else if (running)
             writer.exec(["hyprctl", "hyprsunset", ...(on ? ["identity"] : ["temperature", String(warm)])]);
         else if (!on) {
             Quickshell.execDetached(["hyprsunset", "-t", String(warm)]);
@@ -40,7 +51,7 @@ Singleton {
     }
 
     Process {
-        command: ["sh", "-c", "command -v hyprsunset"]
+        command: ["sh", "-c", Compositor.plasma ? "command -v kwriteconfig6 && command -v qdbus6" : "command -v hyprsunset"]
         running: true
         onExited: code => root.available = code === 0
     }
@@ -48,7 +59,7 @@ Singleton {
     Process {
         id: reader
 
-        command: ["hyprctl", "hyprsunset", "temperature"]
+        command: Compositor.plasma ? ["sh", "-c", "[ \"$(qdbus6 org.kde.KWin /org/kde/KWin/NightLight org.kde.KWin.NightLight.running)\" = true ] && qdbus6 org.kde.KWin /org/kde/KWin/NightLight org.kde.KWin.NightLight.targetTemperature || echo 6500"] : ["hyprctl", "hyprsunset", "temperature"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const value = parseInt(text);
