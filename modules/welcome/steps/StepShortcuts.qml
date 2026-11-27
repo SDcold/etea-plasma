@@ -13,7 +13,7 @@ GridLayout {
         // On Plasma, the ones scripts/kwin/etea.js gives KWin
         model: Compositor.plasma ? [
             { keys: ["Super"], label: Lang.t("Ouvrir le lanceur") },
-            { keys: ["Super", "1 … 9"], label: Lang.t("Aller à un bureau (raccourcis de KWin)") },
+            { keys: [Lang.t("Ceux de KWin")], label: Lang.t("Aller à un bureau") },
             { keys: ["Super", "I"], label: Lang.t("Réglages") },
             { keys: ["Super", "L"], label: Lang.t("Verrouiller") },
             { keys: ["Super", "/"], label: Lang.t("Tous les raccourcis") },

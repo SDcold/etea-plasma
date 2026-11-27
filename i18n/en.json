@@ -642,9 +642,10 @@
     "Points": "Dots",
     "Halo": "Halo",
     "Anneau": "Ring",
-    "Aller à un bureau (raccourcis de KWin)": "Go to a desktop (KWin's shortcuts)",
     "Réglages du système › Raccourcis › KWin": "System Settings › Shortcuts › KWin",
     "Les changer": "Change them",
     "Tout se retrouve dans les réglages, sur Super + I": "Everything is in Settings, on Super + I",
-    "Fait main avec Quickshell, pour KDE Plasma, d'après ETEA Shell pour Hyprland. Merci à tous ceux qui l'essaient.": "Handmade with Quickshell, for KDE Plasma, after ETEA Shell for Hyprland. Thanks to everyone who gives it a try."
+    "Fait main avec Quickshell, pour KDE Plasma, d'après ETEA Shell pour Hyprland. Merci à tous ceux qui l'essaient.": "Handmade with Quickshell, for KDE Plasma, after ETEA Shell for Hyprland. Thanks to everyone who gives it a try.",
+    "Ceux de KWin": "KWin's own",
+    "Aller à un bureau": "Go to a desktop"
 }

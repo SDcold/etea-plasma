@@ -122,7 +122,10 @@ start | restart)
     # ETEA shows notifications itself, and only one program can
     pkill -x mako 2>/dev/null || true
     qs -p "$ROOT" -d
-    take_pages
+    # On Plasma, KWin already has ETEA's shortcuts, from scripts/kwin/etea.js
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        take_pages
+    fi
     ;;
 stop)
     stop_etea

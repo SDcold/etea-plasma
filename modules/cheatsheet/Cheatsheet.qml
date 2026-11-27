@@ -45,7 +45,7 @@ Scope {
     readonly property var plasmaOwn: [
         { keys: "Super", label: Lang.t("Ouvrir le lanceur") },
         { keys: `Super + ${Lang.t("Espace")}`, label: Lang.t("Ouvrir le lanceur") },
-        { keys: "Super + 1 … 9", label: Lang.t("Aller à un bureau (raccourcis de KWin)") },
+        { keys: Lang.t("Ceux de KWin"), label: Lang.t("Aller à un bureau") },
         { keys: "Super + L", label: Lang.t("Verrouiller") },
         { keys: "Super + A", label: Lang.t("Panneau de gauche") },
         { keys: "Super + N", label: Lang.t("Panneau de droite") },

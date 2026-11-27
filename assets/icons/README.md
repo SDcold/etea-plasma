@@ -1,10 +1,10 @@
-Les icônes d'ETEA, en quatre packs au choix dans Réglages › Barre › Icônes :
+ETEA's icons, in four packs to pick from in Settings › Bar › Icons:
 
-- `phosphor-fill/` : [Phosphor](https://phosphoricons.com) rempli, le pack par défaut. Les traits simples (plus, croix, coche, liste) y sont en graisse Bold, que le remplissage enferme sinon dans un carré. Licence MIT, voir `phosphor/LICENSE.txt`.
-- `phosphor/` : Phosphor en trait, graisse Regular. Licence MIT.
-- ce dossier même : [Material Symbols](https://fonts.google.com/icons), style Rounded rempli. Licence Apache 2.0, voir `LICENSE.txt`.
-- `material-light/` : Material Symbols Rounded en trait, graisse 300. Licence Apache 2.0.
+- `phosphor-fill/`: [Phosphor](https://phosphoricons.com) filled, the default pack. The plain strokes (plus, cross, check, list) are in the Bold weight there, since filling would otherwise close them into a square. MIT license, see `phosphor/LICENSE.txt`.
+- `phosphor/`: Phosphor outlined, Regular weight. MIT license.
+- this folder itself: [Material Symbols](https://fonts.google.com/icons), Rounded style, filled. Apache 2.0 license, see `LICENSE.txt`.
+- `material-light/`: Material Symbols Rounded outlined, weight 300. Apache 2.0 license.
 
-Toutes sont recolorées en blanc pour être teintées par le shell, et portent les mêmes noms d'un pack à l'autre. Une icône qui manque à un pack est prise dans celui-ci.
+They're all recoloured white so the shell can tint them, and carry the same names from one pack to the next. An icon missing from a pack is taken from this one.
 
-`packs.tsv` donne pour chaque icône son nom chez Material et chez Phosphor. Pour en ajouter une : l'icône remplie dans ce dossier, une ligne dans la table, puis `scripts/icon-packs.py` refait les autres packs.
+`packs.tsv` gives each icon's name at Material and at Phosphor. To add one: the filled icon in this folder, a line in the table, then `scripts/icon-packs.py` rebuilds the other packs.

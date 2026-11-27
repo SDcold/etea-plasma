@@ -1,114 +1,111 @@
 <img src="assets/logo.png" width="112" alt="The ETEA logo: three golden four-pointed stars">
 
-# ETEA Shell
+# ETEA Plasma
 
-**Exit The Earth Atmosphere.** A desktop shell for [Hyprland](https://hyprland.org), built on
-[Quickshell](https://quickshell.outfoxxed.me), for people who'd rather live on a planet than in a
-grid of rectangles.
+**Exit The Earth Atmosphere, on KDE Plasma.** [ETEA Shell](https://github.com/SDcold/etea-shell)
+brought to a Plasma session: the world, the bar, the widgets, the menus and the panels of ETEA,
+built on [Quickshell](https://quickshell.outfoxxed.me), in place of the Plasma desktop and panels,
+while KWin keeps managing your windows, desktops and effects.
 
 ![The desktop on Vesper: a sky clock, karaoke lyrics, weather, music, calendar, the machine as a constellation and the music rising from the ground](doc/Screenshots/Desktop1.png)
 
-Your workspaces are pages standing around a small planet, and switching pages turns it. New
-windows are born from a star, closing ones fold back into one. Press `Super + Tab` and you rise
-into orbit to see every page at once; press it again and you're among the planets, each one a
-theme you can land on. The bar, the menus, the notifications and the lock screen all speak the
-same language: hand-drawn ink lines, little four-pointed stars, and a sky that's always a bit
-alive.
+ETEA Shell was made for Hyprland, where it also turns the planet when you change pages, draws
+the windows' frames and locks the screen. ETEA Plasma is the same shell dressing up Plasma
+instead: KWin stays in charge of everything that touches windows, and ETEA paints the sky
+around them. Pick **Plasma (ETEA)** at the login screen and the rest of Plasma (KWin, System
+Settings, Dolphin, KDE Connect, the screen locker) is still there, just without its panels.
 
-It started as "I want my desktop to feel like my drawings" and kind of got out of hand. 🌍✨
+> ⚠️ Young and experimental. It's ETEA Shell plus a bridge to KWin, tested on Plasma 6.8 with
+> KWin on Wayland, on Arch (CachyOS). Expect rough edges, and please say what you find in an
+> issue.
 
-> ⚠️ This is a personal project that grew up in public. It runs every day on my laptop, but it's
-> young: expect rough edges, the odd bug, and things that change their mind between commits.
-> Issues and ideas are very welcome.
+## What you get
 
-## What's inside
-
-- **A planet of pages.** Workspaces in groups (8 by default), turned like a globe, with an
-  orbit view to drag windows between them and a system view to pick your world. With the
-  optional [orbit](https://github.com/SDcold/orbit) plugin, Hyprland turns the real windows
-  itself.
-- **Worlds, not themes.** Each planet brings its own sky, ground and colours. You can even make
+- **Worlds, not themes.** Each planet brings its own sky, ground and colours, and you can make
   one from any picture.
-- **A bar you arrange.** Islands, a band or bare sky, any module on any end, drag and drop in
-  Settings. Pages as constellations or plain numbers.
+- **A bar you arrange.** Islands, a band or bare sky, any module on any end. Your Plasma virtual
+  desktops show as pages: a tiny constellation each, one star per window, a click to go there.
 - **Menus and panels** for sound (per-app volume, output and microphone), Wi-Fi and VPN,
   Bluetooth (with pairing), power, calendar and moon, music, keyboard languages, and a control
   centre with quick tiles and a notification journal grouped by app.
 - **Desktop widgets** written straight on the sky or set in porthole cards: clock, system,
   music, weather, calendar, tasks, a photo frame, and karaoke lyrics that light up as the song
-  goes. `Super + drag` moves them, `Super + wheel` resizes them, right click for options.
+  goes.
 - **A launcher shaped like a sky map.** Apps by constellation, your favourites brightest. It also
-  does maths (`sqrt(2)*pi`), commands (`>`), emoji (`:heart`, `:cœur`) and web searches (`?`).
-- **Everyday tools:** clipboard history with image previews, region / window / full-screen
-  capture, screen recording with or without sound, colour picker, night light, stay-awake, a
-  polkit agent, battery alerts, OSDs.
-- **A lock screen with a story.** Pick your scene: a woman reaching for the stars, her hand hiding
-  each new one as you type, or two of them in the grass, one pointing out the constellation your
-  password draws. It locks on idle and before sleep, and your fingerprint works too.
-- **Shortcut cheatsheet** on `Super + /`, built from your own Hyprland binds.
+  does maths (`sqrt(2)*pi`), commands (`>`), emoji (`:heart`, `:cœur`), web searches (`?`), and
+  finds your open windows.
+- **Everyday tools:** clipboard history with image previews, captures (through Spectacle), KWin's
+  colour picker and night light, stay-awake, battery alerts, OSDs.
 - **French and English**, and adding a language is one JSON file.
 
 | | |
 |---|---|
 | ![The same desktop on Néré, the ocean world](doc/Screenshots/Desktop2.png) | ![And on Aster, the evening that never ends](doc/Screenshots/Desktop3.png) |
 | Néré, the ocean world | Aster, the evening that never ends |
-| ![Orbit: every page standing around the planet](doc/Screenshots/Orbit.png) | ![The launcher: apps as constellations, your favourites brightest](doc/Screenshots/Launcher.png) |
-| Orbit, every page at once | The launcher |
-| ![Settings, where you choose your world or make one from a picture](doc/Screenshots/settings.png) | ![The session menu: lock, sleep, log out, restart, shut down](doc/Screenshots/quitpage.png) |
-| Settings: choose your world | The session menu |
-| ![The lock screen as your world: the time drawn as a constellation over the evening, the day, the song and the fingerprint reader](doc/Screenshots/Loginscreen1.png) | ![The lock screen as a story: a woman reaching for the stars](doc/Screenshots/Loginscreen2.png) |
-| The lock screen, as your world | …then a story: the reaching hand |
-| ![Under the stars: two of them in the grass at night, she points at the constellation your password draws](doc/Screenshots/Loginscreen3.png) | ![Every shortcut on Super + /, ETEA's and your own](doc/Screenshots/shortcuts.png) |
-| …or under the stars | Every shortcut on `Super + /` |
+| ![The launcher: apps as constellations, your favourites brightest](doc/Screenshots/Launcher.png) | ![Settings, where you choose your world or make one from a picture](doc/Screenshots/settings.png) |
+| The launcher | Settings: choose your world |
 
-## How heavy is it?
+The screenshots come from ETEA Shell on Hyprland; on Plasma the windows wear KWin's own
+decorations.
 
-It's built to stay out of the way when you're not looking at it: the sky and the widgets stop
-moving behind your windows, and the big animations only exist while they play. On my laptop
-(Intel Core i5-1335U, Intel Iris Xe graphics, 24 GB of RAM) the whole system uses **about
-2.3 GB of RAM** with ETEA running on its own, and the frame rate stays steady through page turns,
-orbit and window animations.
+### What stays with Plasma
+
+Some of ETEA Shell needs a compositor that lets the shell take part in drawing windows, which
+KWin doesn't. So on Plasma:
+
+| ETEA Shell on Hyprland | ETEA Plasma |
+|---|---|
+| The planet turns when you change pages, the orbit view (`Super + Tab`) | KWin switches desktops its own way (its slide, its Overview on `Super + W`) |
+| Windows born from a star, ink frames, glow, gaps, glass | KWin's decorations, effects and rules |
+| ETEA's lock screen with its scenes | Plasma's screen locker, `Super + L` and on idle as Plasma sets it |
+| ETEA's capture overlay and screen recording | Spectacle, in region mode |
+| hyprsunset, hyprpicker | KWin's Night Light (held always on while it's on) and colour picker |
+| Keyboard layouts set by ETEA | Plasma's own layouts, which Settings › Language reads and writes |
+| Screens through hyprctl | Screens through `kscreen-doctor` (no mirroring yet) |
+
+## How it works
+
+Quickshell can draw ETEA's layers on KWin (it speaks the layer-shell protocol), but KWin has no
+socket a shell can listen to like Hyprland's or niri's. ETEA Plasma bridges that gap:
+
+- **`scripts/kwin-bridge.py`** starts with the shell. It takes the name `org.etea.Plasma` on the
+  session bus and loads **`scripts/kwin/etea.js`** into KWin as a KWin script.
+- The script tells the bridge about the virtual desktops, the windows and the active screen
+  whenever they change, and the bridge hands that to the shell as JSON lines.
+- The shell answers through the bridge ("go to desktop 3", "raise this window"), and the script
+  carries it out inside KWin. KWin scripts can't be called over D-Bus, so the script keeps one
+  call to the bridge waiting, and the bridge answers it with the next thing to do.
+- ETEA's shortcuts are registered by that script as **KWin shortcuts**: they show in System
+  Settings › Shortcuts › KWin as "ETEA: …", where you can change them.
+- Keyboard layouts go through KWin's `org.kde.keyboard` object.
+
+The bridge takes the script back out of KWin when the shell stops.
+
+In the **Plasma (ETEA)** session, two systemd drop-ins keep `plasmashell` and the splash screen
+from starting, and a user unit starts ETEA instead. They ask `scripts/plasma-session.sh` whose
+session it is, which reads the session the login manager names in `DESKTOP_SESSION` afresh at
+each login. Your regular Plasma session is left as it was.
 
 ## Requirements
 
-- **Hyprland 0.56 or newer, with the Lua config.** ETEA talks to Hyprland through `hyprctl eval`.
+- **KDE Plasma 6 on Wayland** (tested on 6.8).
 - **Quickshell 0.2.1 or newer**, with its Pipewire, Mpris, UPower, Bluetooth, Networking, Pam,
   Polkit and Notifications services (the AUR `quickshell-git` package has them all).
+- Python 3 with **PyGObject** (the bridge) and **python-evdev** (so a tap on Super opens the
+  launcher; you need to be in the `input` group for it).
 - PipeWire with `pactl`, NetworkManager, BlueZ, UPower and power-profiles-daemon.
-- Command-line helpers: `cava`, `cliphist`, `wl-clipboard`, `grim`, `slurp`, `wf-recorder`, `hyprpicker`,
-  `hyprsunset`, `brightnessctl`, `jq`, `curl`, `libnotify`, `xdg-user-dirs`, and `kdialog` or
-  `zenity` for file pickers.
-- Optional: `hypridle` and `hyprlock` (idle locking, and a fallback lock), `fprintd` for
-  fingerprints.
+- Command-line helpers: `cava`, `cliphist`, `wl-clipboard`, `brightnessctl`, `jq`, `curl`,
+  `libnotify`, `xdg-user-dirs`, `kdialog`, and from Plasma itself `spectacle`, `kscreen-doctor`,
+  `qdbus6` and `kwriteconfig6`.
 
 The Poppins font and the icons ship with the shell, nothing to install there.
 
 On Arch, something like:
 
 ```sh
-yay -S quickshell-git cava cliphist wl-clipboard grim slurp wf-recorder hyprpicker hyprsunset \
-    brightnessctl jq curl libnotify xdg-user-dirs zenity networkmanager bluez upower \
-    power-profiles-daemon pipewire-pulse libpulse hypridle hyprlock fprintd
-```
-
-### On Fedora
-
-> 🧪 **Not fully tested yet.** ETEA is developed on Arch (CachyOS). Nothing in it is tied to one
-> distribution, but this route hasn't been walked end to end. If you try it, an issue saying what
-> worked and what didn't would help a lot.
-
-Fedora 45 ships Quickshell 0.2.1 in its own repos; on Fedora 41 to 43 it comes from the
-[errornointernet/quickshell](https://copr.fedorainfracloud.org/coprs/errornointernet/quickshell)
-COPR. The tricky part is Hyprland: ETEA needs **0.56 or newer with the Lua config**, which is
-usually newer than what Fedora carries, so it has to come from a COPR that follows Hyprland
-closely (check which version it builds before enabling it). Package names can differ a little
-from release to release; roughly:
-
-```sh
-sudo dnf copr enable errornointernet/quickshell   # Fedora 41 to 43 only
-sudo dnf install quickshell cava cliphist wl-clipboard grim slurp wf-recorder hyprpicker \
-    hyprsunset brightnessctl jq curl libnotify xdg-user-dirs zenity NetworkManager bluez \
-    upower power-profiles-daemon pulseaudio-utils hypridle hyprlock fprintd fprintd-pam
+yay -S quickshell-git cava cliphist wl-clipboard brightnessctl jq curl libnotify xdg-user-dirs \
+    kdialog spectacle kscreen qt6-tools kconfig networkmanager bluez-utils upower \
+    power-profiles-daemon libpulse python-gobject python-evdev
 ```
 
 ## Installation
@@ -116,48 +113,59 @@ sudo dnf install quickshell cava cliphist wl-clipboard grim slurp wf-recorder hy
 ### The guided way
 
 ```sh
-git clone https://github.com/SDcold/etea-shell.git ~/.config/etea-shell
-~/.config/etea-shell/install.sh
+git clone https://github.com/SDcold/etea-plasma.git ~/.config/etea-plasma
+~/.config/etea-plasma/install.sh
 ```
 
-The installer walks you through it and asks before every change: it checks your Hyprland,
-installs what's missing (Arch and Fedora), points out other bars or notification daemons that
-would get in the way, adds ETEA to your `hyprland.lua` (backing it up first), can set up locking
-on idle, let kitty wear the world's colours and enrol a finger, then lifts off. Not sure? `install.sh --dry-run` shows everything it
-would do without touching anything, and `install.sh --uninstall` takes ETEA back out.
+The installer asks before every change. It:
+
+1. checks for Plasma 6 on Wayland,
+2. installs what's missing (Arch and Fedora),
+3. offers to add you to the `input` group for the Super key,
+4. adds **Plasma (ETEA)** to the login screen (this needs `sudo`, for
+   `/usr/share/wayland-sessions`),
+5. sets up the systemd user units,
+6. can also let kitty wear the world's colours.
+
+Then log out and pick **Plasma (ETEA)**.
+
+- `install.sh --dry-run` shows everything it would do without touching anything.
+- `install.sh --try` swaps plasmashell for ETEA right now, in the Plasma session you're in;
+  `install.sh --back` swaps it back. Nothing is kept: the next login is plain Plasma again.
+- `install.sh --uninstall` takes everything back out.
+
+The installer can also give ETEA **every** Plasma session, not only Plasma (ETEA): that's the
+file `~/.config/etea/plasma-everywhere`, delete it to stop.
 
 ### By hand
 
-1. **Get it**, anywhere you like:
+1. **Get it**:
 
    ```sh
-   git clone https://github.com/SDcold/etea-shell.git ~/.config/etea-shell
+   git clone https://github.com/SDcold/etea-plasma.git ~/.config/etea-plasma
    ```
 
-2. **Start it with Hyprland.** In your Lua config:
+2. **Add the session** to the login screen:
 
-   ```lua
-   hl.on("hyprland.start", function()
-       hl.exec_cmd("qs -p ~/.config/etea-shell")
-       hl.exec_cmd("wl-paste --watch cliphist store") -- the clipboard history needs this
-   end)
+   ```sh
+   sudo install -Dm644 ~/.config/etea-plasma/plasma/etea-plasma.desktop \
+       /usr/share/wayland-sessions/etea-plasma.desktop
    ```
 
-   If another shell or notification daemon (mako, dunst, another Quickshell config…) is
-   running, stop it first: only one program can show notifications, and two bars would fight
-   over the top of your screen.
+3. **Install the units** from `plasma/`, replacing `@SHELL_DIR@` with the folder you cloned to
+   and `@QS@` with the path of `qs`:
+   - `etea-plasma.service` and `etea-plasma-clipboard.service` go in
+     `~/.config/systemd/user/`;
+   - `stand-aside.conf` goes in both
+     `~/.config/systemd/user/plasma-plasmashell.service.d/etea.conf` and
+     `~/.config/systemd/user/plasma-ksplash.service.d/etea.conf`.
 
-3. **Lock on idle with ETEA** (optional). In `~/.config/hypr/hypridle.conf`:
+   Then:
 
-   ```ini
-   general {
-       lock_cmd = ~/.config/etea-shell/scripts/lock.sh
-       before_sleep_cmd = loginctl lock-session
-   }
+   ```sh
+   systemctl --user daemon-reload
+   systemctl --user enable etea-plasma.service etea-plasma-clipboard.service
    ```
-
-   The script locks with ETEA, or with hyprlock if you picked it in Settings, and falls back to
-   hyprlock if ETEA isn't answering. Never to nothing.
 
 4. **kitty in the world's colours** (optional). At the end of `~/.config/kitty/kitty.conf`:
 
@@ -165,91 +173,45 @@ would do without touching anything, and `install.sh --uninstall` takes ETEA back
    include ~/.config/etea/kitty-colors.conf
    ```
 
-   ETEA rewrites that file whenever you change worlds, and every open kitty picks it up. Without
-   that line, kitty is left alone. Settings › Windows › Terminal can add it for you, or turn it
-   all off.
-
-5. **Live page turns with orbit** (optional, experimental). Out of the box, ETEA turns a page
-   with copies of your windows, drawn over Hyprland while the real ones switch behind them.
-   [orbit](https://github.com/SDcold/orbit) is a Hyprland plugin made for ETEA that turns the
-   real windows instead: nothing is drawn over them, the turn starts at once instead of waiting
-   for the copies, and see-through windows keep their blur. ETEA notices it and hands it the
-   planet's size and pace, there's nothing to set.
-
-   ```sh
-   hyprpm update
-   hyprpm add https://github.com/SDcold/orbit
-   hyprpm enable orbit
-   ```
-
-   ```lua
-   hl.on("hyprland.start", function()
-       hl.exec_cmd("hyprpm reload -n")
-   end)
-   ```
-
-   It's young and only tested on Hyprland 0.57.2. A plugin runs inside Hyprland, so if it
-   crashes your session goes with it: `hyprpm disable orbit` takes it back out.
-
-6. **Log out and back in**, or just run `qs -p ~/.config/etea-shell` to try it right away.
-
-ETEA takes over a handful of shortcuts while it runs (pages, launcher, lock…). Nothing is
-written to your Hyprland config: reload Hyprland and they're yours again, until the shell takes
-them back a second later.
-
 ## First steps
 
 | Keys | What happens |
 |---|---|
-| `Super` | The launcher |
-| `Super + 1 … 0` | Go to a page |
-| `Super + wheel`, `Ctrl + Super + ← →`, 4-finger swipe | Turn the planet |
-| `Super + Tab` | Orbit |
-| `Super + Tab` × 2 | The theme orbit, to pick your world |
+| `Super` or `Super + Space` | The launcher |
+| KWin's own (`Ctrl + F1 …` out of the box) | Go to a desktop |
 | `Super + A` / `Super + N` | Left panel (calendar, tasks, focus timer) / control centre |
 | `Super + V` | Clipboard |
-| `Super + Shift + S` | Capture (Tab switches to video) |
-| `Super + L` | Lock |
-| `Super + ,` | Settings |
-| `Super + /` | Every shortcut, including yours |
+| `Super + Shift + S` | Capture, with Spectacle |
+| `Super + I` | Settings |
+| `Ctrl + Super + T` | Wallpaper |
+| `Super + Escape` | Session menu |
+| `Super + L` | Lock (Plasma's locker) |
+| `Super + /` | Every shortcut |
 
-Right click the empty sky to add widgets. Everything else lives in Settings.
+They're KWin shortcuts: change them in System Settings › Shortcuts › KWin. If one is already
+taken by something else in Plasma (Plasma gives `Super + A` to activities, for one), KWin leaves
+ETEA's without a key until you free it there. Right click the empty sky to add widgets.
+
+## Settings and ETEA Shell
+
+ETEA Plasma keeps its settings in `~/.config/etea/settings.json`, **the same file as ETEA
+Shell**. If you also use ETEA on Hyprland, your world, bar and widgets follow you from one
+session to the other. Settings that only mean something on Hyprland (page turns, window looks,
+the lock screen) are left out of the Settings window on Plasma, and kept for when you're back on
+Hyprland.
 
 ## Updating
 
-**Settings › About** checks GitHub for anything new and updates in one press; the shell reloads
-by itself afterwards. That works for a `git clone` install, the installer's included.
-
-**Installed before the About page existed?** Pull once by hand, and the button takes over from
-there:
+**Settings › About** checks GitHub for anything new and updates in one press, then the shell
+reloads by itself. That works for a `git clone` install. By hand:
 
 ```sh
-cd ~/.config/etea-shell   # or wherever you cloned it
-git pull
+cd ~/.config/etea-plasma && git pull
 ```
 
-If `git pull` stops because you changed some files yourself, put them aside first:
-
-```sh
-git stash        # set your changes aside
-git pull
-git stash pop    # bring them back (optional)
-```
-
-**Downloaded as a zip, without git?** Reinstall once with a clone. Your settings live in
-`~/.config/etea`, not in the shell's folder, so they stay; the installer points the autostart at
-the new folder:
-
-```sh
-git clone https://github.com/SDcold/etea-shell.git ~/.config/etea-shell
-~/.config/etea-shell/install.sh
-```
-
-**Didn't reload by itself?** Restart it, or log out and back in:
-
-```sh
-qs kill -p ~/.config/etea-shell; qs -p ~/.config/etea-shell
-```
+ETEA Plasma follows ETEA Shell: its changes come in from upstream (the `upstream` remote in a
+working copy, `https://github.com/SDcold/etea-shell`) and are merged here with the Plasma
+parts on top.
 
 ## Configuration
 
@@ -257,13 +219,13 @@ Settings write to `~/.config/etea/settings.json`, and editing that file by hand 
 shell picks changes up live. A few things can be driven from scripts over IPC:
 
 ```sh
-qs ipc -p ~/.config/etea-shell call desk state          # where the widgets are
-qs ipc -p ~/.config/etea-shell call wake toggle         # stay awake on/off
-qs ipc -p ~/.config/etea-shell call recorder stop       # stop a recording
-qs ipc -p ~/.config/etea-shell call lock preview        # try the lock screen safely
+qs ipc -p ~/.config/etea-plasma call launcher toggle     # the launcher
+qs ipc -p ~/.config/etea-plasma call panels right        # the control centre
+qs ipc -p ~/.config/etea-plasma call wake toggle         # stay awake on/off
+qs ipc -p ~/.config/etea-plasma call desk state          # where the widgets are
 ```
 
-`qs ipc -p ~/.config/etea-shell show` lists everything that's available.
+`qs ipc -p ~/.config/etea-plasma show` lists everything that's available.
 
 Weather comes from [Open-Meteo](https://open-meteo.com) (with a rough location from
 [ipinfo.io](https://ipinfo.io) unless you type a city), lyrics from [LRCLIB](https://lrclib.net).
@@ -271,22 +233,33 @@ Both are only asked while their widget is on your desktop.
 
 ## Hacking on it
 
-The whole shell is QML; hot reload is on, so saving a file updates the desktop under your eyes.
+The whole shell is QML, and hot reload is on, so saving a file updates the desktop under your
+eyes. The Plasma parts:
+
+- `services/Compositor.qml` picks the compositor (Hyprland, niri or Plasma) and holds the
+  workspaces, windows and layouts in one shape for all of them;
+- `scripts/kwin-bridge.py` and `scripts/kwin/etea.js` are the bridge to KWin;
+- `modules/plasma/` holds what only runs on Plasma;
+- `plasma/` holds the session file and the systemd units.
+
+To try a change without touching your session, run it in a KWin of its own, invisible, with its
+own D-Bus:
 
 ```sh
-scripts/dev.sh start   # (re)start ETEA from this folder
-scripts/dev.sh logs    # follow what it says
-scripts/dev.sh stop    # stop it
+dbus-run-session sh -c 'kwin_wayland --virtual --socket wayland-test --width 1600 --height 900 &
+    sleep 3; KDE_FULL_SESSION=true XDG_CURRENT_DESKTOP=KDE WAYLAND_DISPLAY=wayland-test \
+    qs -p ~/.config/etea-plasma'
 ```
 
-The lock screen art and how it's traced are explained in `assets/lock/hand/README.md`.
-
-Want ETEA in your language? Copy `i18n/en.json`, translate each line, add it to
-`Lang.languages` in `config/Lang.qml`, and send a PR. 💌
+Then `spectacle -b -n -f -o shot.png`, run with the same `WAYLAND_DISPLAY` inside that session,
+takes a picture of it. Set `XDG_CONFIG_HOME` to a scratch folder as well if your own Plasma
+settings shouldn't be touched.
 
 ## Credits
 
+- [ETEA Shell](https://github.com/SDcold/etea-shell), which this is, on Plasma.
 - [Quickshell](https://quickshell.outfoxxed.me) by outfoxxed, which makes all of this possible.
+- [KDE Plasma](https://kde.org/plasma-desktop) and KWin, which do the rest.
 - Icons: [Phosphor](https://phosphoricons.com) (MIT) and [Material Symbols](https://fonts.google.com/icons)
   (Apache 2.0), to pick from in Settings › Bar › Icons.
 - Font: [Poppins](https://fonts.google.com/specimen/Poppins) (SIL Open Font License).
@@ -297,10 +270,8 @@ Want ETEA in your language? Copy `i18n/en.json`, translate each line, add it to
 
 ## License
 
-ETEA Shell is free software under the [GNU General Public License v3.0](LICENSE): use it, study
-it, change it and share it, as long as what you share stays under the same terms. That covers
-the code and the artwork made for it, the lock screen drawing included. Poppins, Material
-Symbols and Phosphor keep their own licenses (`assets/fonts/OFL.txt`, `assets/icons/LICENSE.txt`
-and `assets/icons/phosphor/LICENSE.txt`).
-
-Just give me some credits if my work helps you ;)
+ETEA Plasma, like ETEA Shell, is free software under the
+[GNU General Public License v3.0](LICENSE): use it, study it, change it and share it, as long as
+what you share stays under the same terms. That covers the code and the artwork made for it.
+Poppins, Material Symbols and Phosphor keep their own licenses (`assets/fonts/OFL.txt`,
+`assets/icons/LICENSE.txt` and `assets/icons/phosphor/LICENSE.txt`).
