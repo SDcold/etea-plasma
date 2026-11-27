@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
-# Sets ETEA up, asking before each step.
-#   ./install.sh              install, or update the autostart after moving the folder
+# Sets ETEA Plasma up, asking before each step: ETEA Shell in a Plasma session, in place of
+# the Plasma desktop and panels, with KWin still managing the windows.
+#   ./install.sh              install, or update the session after moving the folder
 #   ./install.sh --dry-run    show everything it would do, change nothing
-#   ./install.sh --uninstall  take ETEA out of the Hyprland config
+#   ./install.sh --try        swap plasmashell for ETEA in the Plasma session you're in, now
+#   ./install.sh --back       and swap back
+#   ./install.sh --uninstall  take ETEA Plasma out
 set -uo pipefail
 
 shell_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-hypr_dir="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
-hypr_config="$hypr_dir/hyprland.lua"
-idle_config="$hypr_dir/hypridle.conf"
-mark_start="-- >>> ETEA Shell >>>"
-mark_end="-- <<< ETEA Shell <<<"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+units="$config_home/systemd/user"
+session_file="/usr/share/wayland-sessions/etea-plasma.desktop"
+everywhere="$config_home/etea/plasma-everywhere"
+# The Plasma parts that stand aside in an ETEA session: the desktop and panels, and the
+# splash screen, which waits for them
+aside=(plasma-plasmashell plasma-ksplash)
 
 dry=0
 mode=install
@@ -18,7 +23,9 @@ for arg in "$@"; do
     case "$arg" in
         --dry-run) dry=1 ;;
         --uninstall) mode=uninstall ;;
-        -h | --help) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --try) mode=try ;;
+        --back) mode=back ;;
+        -h | --help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)"; exit 1 ;;
     esac
 done
@@ -80,135 +87,106 @@ backup() {
     run cp -p "$file" "$copy" && note "Backed up $(basename "$file") to $(basename "$copy")"
 }
 
-# The config without our block, if it has one, and without the blank lines it leaves at the end
-without_block() {
-    awk -v start="$mark_start" -v end="$mark_end" '
-        $0 == start { skipping = 1; next }
-        $0 == end { skipping = 0; next }
-        skipping { next }
-        /^[[:space:]]*$/ { blanks = blanks $0 "\n"; next }
-        { printf "%s%s\n", blanks, $0; blanks = "" }' "$1"
-}
 
-has_block() {
-    [[ -f "$hypr_config" ]] && grep -qxF -e "$mark_start" "$hypr_config"
+# A unit or drop-in from plasma/, with this folder and qs filled in
+fill() {
+    sed -e "s|@SHELL_DIR@|$shell_dir|g" -e "s|@QS@|$(command -v qs || echo /usr/bin/qs)|g" "$shell_dir/plasma/$1"
 }
 
 banner() {
     say ""
     say "  $glow      ✦$ink"
-    say "  $glow   ·  │  ·$ink        ${bold}ETEA Shell$ink"
-    say "  $glow  ✦───●───✦$ink     ${dim}Exit The Earth Atmosphere$ink"
+    say "  $glow   ·  │  ·$ink        ${bold}ETEA Plasma$ink"
+    say "  $glow  ✦───●───✦$ink     ${dim}Exit The Earth Atmosphere, on KDE Plasma$ink"
     say "  $glow   ·  │  ·$ink"
     say "  $glow      ✦$ink        ${dim}from $shell_dir$ink"
     ((dry)) && say "" && warn "Dry run: nothing will be changed."
 }
 
-uninstall() {
-    banner
-    step "Taking ETEA out of Hyprland"
-    if ! has_block; then
-        good "Your Hyprland config doesn't start ETEA, nothing to remove."
-    elif ask "Remove the ETEA block from $(basename "$hypr_config")?" y; then
-        backup "$hypr_config"
-        without_block "$hypr_config" | write_file "$hypr_config"
-        good "Removed. ETEA won't start with Hyprland any more."
-    fi
-    if pgrep -f "qs -p $shell_dir" >/dev/null && ask "Stop the running ETEA now?" y; then
-        run pkill -f "qs -p $shell_dir"
-        good "Stopped. Reload Hyprland to get your own shortcuts back."
-    fi
-    if [[ -f "$kitty_conf" ]] && grep -qxF -e "$kitty_line" "$kitty_conf" && ask "Stop kitty from wearing the world's colours?" y; then
-        backup "$kitty_conf"
-        grep -vxF -e "$kitty_line" -e "# The world's colours, written by ETEA" "$kitty_conf" | write_file "$kitty_conf"
-        good "kitty keeps its own colours again."
-    fi
-    note "Your settings stay in ~/.config/etea; delete that folder to forget them too."
-    say ""
+running_here() {
+    pgrep -f "qs -p $shell_dir" >/dev/null
 }
 
-# Hyprland 0.56 or newer, and a config in Lua
-check_hyprland() {
-    step "Hyprland"
-    local version=""
-    if command -v hyprctl >/dev/null && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-        version="$(hyprctl version 2>/dev/null | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
-    elif command -v Hyprland >/dev/null; then
-        version="$(Hyprland --version 2>/dev/null | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
-    fi
-    version="${version#v}"
-    if [[ -z "$version" ]]; then
-        fail "Hyprland isn't installed. ETEA is a shell for Hyprland: install it first."
+# Plasma 6 on Wayland
+check_plasma() {
+    step "Plasma"
+    if ! command -v startplasma-wayland >/dev/null || ! command -v kwin_wayland >/dev/null; then
+        fail "Plasma on Wayland isn't installed (no startplasma-wayland or kwin_wayland)."
         return 1
     fi
-    local major minor
-    IFS=. read -r major minor _ <<<"$version"
-    if ((major == 0 && minor < 56)); then
-        fail "Hyprland $version found, ETEA needs 0.56 or newer (it talks to Hyprland in Lua)."
+    local version
+    version="$(plasmashell --version 2>/dev/null | awk '{print $2}')"
+    if [[ -n "$version" && "${version%%.*}" -lt 6 ]]; then
+        fail "Plasma $version is too old: ETEA Plasma needs Plasma 6."
         return 1
     fi
-    good "Hyprland $version"
-    if [[ -f "$hypr_config" ]]; then
-        good "Lua config: $hypr_config"
-    else
-        warn "No $hypr_config. ETEA needs Hyprland's Lua config to start with it;"
-        warn "you can still go on and start ETEA by hand."
-    fi
+    good "Plasma ${version:-6} with KWin on Wayland."
 }
 
-# command → package, for the families we know
+# command → package, for the families we know. "py:<module>" is a Python module.
 packages_for() {
-    local family="$1"
-    case "$family" in
+    case "$1" in
         arch)
-            cat <<'EOF'
+            cat <<'LIST'
 qs quickshell-git
 cava cava
 cliphist cliphist
 wl-copy wl-clipboard
-grim grim
-slurp slurp
-wf-recorder wf-recorder
-hyprpicker hyprpicker
-hyprsunset hyprsunset
 brightnessctl brightnessctl
 jq jq
 curl curl
 notify-send libnotify
 xdg-user-dir xdg-user-dirs
-zenity zenity
+kdialog kdialog
+spectacle spectacle
+kscreen-doctor kscreen
+qdbus6 qt6-tools
+kwriteconfig6 kconfig
+busctl systemd
 nmcli networkmanager
 bluetoothctl bluez-utils
 upower upower
 powerprofilesctl power-profiles-daemon
 pactl libpulse
-EOF
+py:gi python-gobject
+py:evdev python-evdev
+LIST
             ;;
         fedora)
-            cat <<'EOF'
+            cat <<'LIST'
 qs quickshell
 cava cava
 cliphist cliphist
 wl-copy wl-clipboard
-grim grim
-slurp slurp
-wf-recorder wf-recorder
-hyprpicker hyprpicker
-hyprsunset hyprsunset
 brightnessctl brightnessctl
 jq jq
 curl curl
 notify-send libnotify
 xdg-user-dir xdg-user-dirs
-zenity zenity
+kdialog kdialog
+spectacle spectacle
+kscreen-doctor kscreen
+qdbus6 qt6-qttools
+kwriteconfig6 kf6-kconfig
+busctl systemd
 nmcli NetworkManager
 bluetoothctl bluez
 upower upower
 powerprofilesctl power-profiles-daemon
 pactl pulseaudio-utils
-EOF
+py:gi python3-gobject
+py:evdev python3-evdev
+LIST
             ;;
     esac
+}
+
+has() {
+    if [[ "$1" == py:* ]]; then
+        python3 -c "import ${1#py:}" 2>/dev/null
+    else
+        command -v "$1" >/dev/null
+    fi
 }
 
 family=""
@@ -223,36 +201,21 @@ detect_family() {
 install_packages() {
     step "What ETEA needs"
     detect_family
-    local wanted=() missing=() line command package
-    if [[ -z "$family" ]]; then
-        while read -r command package; do
-            command -v "$command" >/dev/null || missing+=("$command")
-        done < <(packages_for arch)
-        if ((${#missing[@]} == 0)); then
-            good "Everything is there."
-        else
-            warn "Your distribution isn't one this script knows. Please install whatever provides:"
-            warn "${missing[*]}"
-        fi
-        return 0
-    fi
+    local wanted=() missing=() command package
     while read -r command package; do
-        # Either file picker will do
-        [[ "$command" == zenity ]] && command -v kdialog >/dev/null && continue
-        if command -v "$command" >/dev/null; then
-            continue
-        fi
-        missing+=("$command")
+        has "$command" && continue
+        missing+=("${command#py:}")
         wanted+=("$package")
-    done < <(packages_for "$family")
+    done < <(packages_for "${family:-arch}")
 
     if ((${#wanted[@]} == 0)); then
         good "Everything is there."
         return 0
     fi
     warn "Missing: ${missing[*]}"
-    if [[ "$family" == fedora ]]; then
-        warn "Fedora isn't fully tested yet. Hyprland 0.56 and Quickshell may need a COPR (see the README)."
+    if [[ -z "$family" ]]; then
+        warn "Your distribution isn't one this script knows. Please install whatever provides those."
+        return 0
     fi
 
     local installer=()
@@ -289,114 +252,56 @@ install_packages() {
     fi
 }
 
-# Bars and notification daemons that would fight ETEA for the screen
-check_rivals() {
-    step "Other shells"
-    local found=() name
-    for name in waybar mako dunst swaync ags hyprpanel eww nwg-panel fnott; do
-        pgrep -x "$name" >/dev/null && found+=("$name")
+# Super on its own opens the launcher through a small listener on the keyboard, which needs
+# the input group
+super_key() {
+    step "Super on its own"
+    if id -nG "$USER" | tr ' ' '\n' | grep -qx input; then
+        good "You're in the input group: a tap on Super opens the launcher."
+        return 0
+    fi
+    note "A tap on Super opens ETEA's launcher through a listener that reads the keyboard,"
+    note "which needs the input group. Without it, Super + Space still opens it."
+    if ask "Add $USER to the input group? (takes effect at the next login)" y; then
+        run sudo usermod -aG input "$USER" && good "Added."
+    fi
+}
+
+# The entry at the login screen, and the units that make the swap in it
+session() {
+    step "The Plasma (ETEA) session"
+    if [[ -f "$session_file" ]] && cmp -s "$session_file" "$shell_dir/plasma/etea-plasma.desktop"; then
+        good "\"Plasma (ETEA)\" is already offered at the login screen."
+    elif ask "Add \"Plasma (ETEA)\" to the sessions offered at the login screen? (needs sudo)" y; then
+        run sudo install -Dm644 "$shell_dir/plasma/etea-plasma.desktop" "$session_file" &&
+            good "Added. Pick it at the login screen, next to Plasma."
+    else
+        note "Skipped. ETEA can still take every Plasma session (next step), or try it with --try."
+    fi
+
+    run mkdir -p "$units"
+    fill etea-plasma.service | write_file "$units/etea-plasma.service"
+    fill etea-plasma-clipboard.service | write_file "$units/etea-plasma-clipboard.service"
+    local part
+    for part in "${aside[@]}"; do
+        run mkdir -p "$units/$part.service.d"
+        fill stand-aside.conf | write_file "$units/$part.service.d/etea.conf"
     done
-    while read -r line; do
-        [[ "$line" == *"$shell_dir"* ]] && continue
-        found+=("another Quickshell config")
-        break
-    done < <(pgrep -a -f '(^|/)(qs|quickshell)( |$)' 2>/dev/null)
-    if ((${#found[@]} == 0)); then
-        good "Nothing else is drawing a bar or showing notifications."
-        return 0
-    fi
-    warn "Running now: ${found[*]}"
-    warn "Only one program can show notifications, and two bars fight over the top of the screen."
-    warn "Take them out of your Hyprland autostart; ETEA replaces all of them."
-}
+    run systemctl --user daemon-reload
+    run systemctl --user --quiet enable etea-plasma.service etea-plasma-clipboard.service
+    good "ETEA starts in place of plasmashell in the Plasma (ETEA) session."
 
-# Our block: start ETEA, and keep the clipboard history fed
-autostart() {
-    step "Start with Hyprland"
-    if [[ ! -f "$hypr_config" ]]; then
-        note "No Lua config to write to. Start ETEA by hand with:"
-        note "qs -p \"$shell_dir\""
-        [[ "${start_idle:-0}" == 1 ]] && note "and start hypridle alongside it."
-        return 0
+    if [[ -e "$everywhere" ]]; then
+        good "ETEA also takes every Plasma session (remove $everywhere to stop that)."
+    elif ask "Use ETEA in every Plasma session too, not only Plasma (ETEA)?" n; then
+        run mkdir -p "$(dirname "$everywhere")"
+        run touch "$everywhere"
+        good "Every Plasma session is ETEA's now."
     fi
-    if has_block; then
-        note "ETEA is already in your config; it will be rewritten for this folder."
-    fi
-    local clipboard=1 idle=0
-    # Fed already, by the config, a user service or a watcher started some other way
-    if { without_block "$hypr_config"; grep -rhs --include='*.lua' --exclude="$(basename "$hypr_config")" "" "$hypr_dir"; } | grep -q "cliphist store" \
-        || systemctl --user is-active --quiet cliphist 2>/dev/null; then
-        clipboard=0
-        note "Your clipboard history is already being fed."
-    fi
-    ask "Add ETEA to $(basename "$hypr_config") so it starts with Hyprland?" y || return 0
-    if [[ "${start_idle:-0}" == 1 ]]; then
-        idle=1
-    fi
-
-    local block
-    block="$mark_start
--- Added by ETEA's install.sh. Run it with --uninstall to take this out.
-hl.on(\"hyprland.start\", function()
-    hl.exec_cmd([[qs -p \"$shell_dir\"]])"
-    ((clipboard)) && block+="
-    hl.exec_cmd(\"wl-paste --watch cliphist store\")"
-    ((idle)) && block+="
-    hl.exec_cmd(\"hypridle\")"
-    block+="
-end)
-$mark_end"
-
-    backup "$hypr_config"
-    { without_block "$hypr_config"; printf '\n%s\n' "$block"; } | write_file "$hypr_config"
-    good "ETEA will start with Hyprland."
-}
-
-# Lock on idle and before sleep, through ETEA's lock script
-idle_lock() {
-    step "Lock on idle"
-    if ! command -v hypridle >/dev/null; then
-        note "hypridle isn't installed, so ETEA only locks when you ask (Super + L)."
-        note "Install hypridle and run this again to lock on idle and before sleep."
-        return 0
-    fi
-    if [[ -f "$idle_config" ]]; then
-        if grep -q "$shell_dir/scripts/lock.sh" "$idle_config"; then
-            good "hypridle already locks with ETEA."
-        else
-            note "You already have a hypridle.conf, so it's left alone. To lock with ETEA, set:"
-            note "lock_cmd = \"$shell_dir/scripts/lock.sh\""
-            note "before_sleep_cmd = loginctl lock-session"
-        fi
-        return 0
-    fi
-    ask "Lock after 5 minutes away and before sleep, with ETEA's lock screen?" y || return 0
-    write_file "$idle_config" <<EOF
-# Written by ETEA's install.sh
-general {
-    lock_cmd = "$shell_dir/scripts/lock.sh"
-    before_sleep_cmd = loginctl lock-session
-    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'
-}
-
-listener {
-    timeout = 300
-    on-timeout = loginctl lock-session
-}
-
-listener {
-    timeout = 360
-    on-timeout = hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })'
-    on-resume = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'
-}
-EOF
-    # hypridle has to run too: it joins our block when that gets written
-    pgrep -x hypridle >/dev/null || start_idle=1
-    good "Locks after 5 minutes, screen off after 6."
 }
 
 # kitty in the world's colours: one include line at the end of kitty.conf
-kitty_conf="${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty.conf"
+kitty_conf="$config_home/kitty/kitty.conf"
 kitty_line="include ~/.config/etea/kitty-colors.conf"
 
 terminal_colours() {
@@ -413,66 +318,94 @@ terminal_colours() {
     good "kitty follows the world. Turn it off in Settings › Windows."
 }
 
-fingerprint() {
-    command -v fprintd-list >/dev/null || return 0
-    step "Fingerprint"
-    if fprintd-list "$USER" 2>/dev/null | grep -qE '^ +- #'; then
-        good "A finger is already enrolled. Turn it on in Settings › Lock screen."
-        return 0
-    fi
-    if ! fprintd-list "$USER" 2>/dev/null | grep -qE "found [1-9]"; then
-        note "No fingerprint reader found."
-        return 0
-    fi
-    if ask "Enrol a finger now, to unlock with it?" n; then
-        run fprintd-enroll "$USER" && good "Enrolled. Turn it on in Settings › Lock screen."
-    fi
+in_plasma() {
+    [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* && -n "${WAYLAND_DISPLAY:-}" ]]
 }
 
-start_now() {
-    step "Lift off"
-    if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-        note "Not inside Hyprland right now. ETEA will start next time you log in."
-        return 0
+# Swap plasmashell for ETEA in the session you're in, until --back or the next login
+try_now() {
+    banner
+    step "Trying ETEA in this session"
+    if ! in_plasma; then
+        fail "This isn't a Plasma session on Wayland."
+        exit 1
     fi
-    if pgrep -f "qs -p $shell_dir" >/dev/null; then
+    if running_here; then
         good "ETEA is already running."
         return 0
     fi
-    if ask "Start ETEA now?" y; then
-        if ((dry)); then
-            run setsid -f qs -p "$shell_dir"
-        else
-            setsid -f qs -p "$shell_dir" >/dev/null 2>&1
-        fi
-        good "Started."
+    run systemctl --user stop plasma-plasmashell.service
+    if ((dry)); then
+        run setsid -f qs -p "$shell_dir"
+    else
+        setsid -f qs -p "$shell_dir" >/dev/null 2>&1
+        setsid -f sh -c 'wl-paste --type text --watch cliphist store' >/dev/null 2>&1
     fi
+    good "ETEA is up. ./install.sh --back brings the Plasma desktop back."
+}
+
+swap_back() {
+    banner
+    step "Back to the Plasma desktop"
+    if running_here; then
+        run pkill -f "qs -p $shell_dir"
+    fi
+    run pkill -f "wl-paste --type text --watch cliphist store"
+    run systemctl --user start plasma-plasmashell.service
+    good "plasmashell is back."
+}
+
+uninstall() {
+    banner
+    step "Taking ETEA Plasma out"
+    run systemctl --user --quiet disable etea-plasma.service etea-plasma-clipboard.service
+    run rm -f "$units/etea-plasma.service" "$units/etea-plasma-clipboard.service"
+    local part
+    for part in "${aside[@]}"; do
+        run rm -f "$units/$part.service.d/etea.conf"
+        run rmdir --ignore-fail-on-non-empty "$units/$part.service.d" 2>/dev/null
+    done
+    run rm -f "$everywhere"
+    run systemctl --user daemon-reload
+    good "Plasma starts its own desktop again in every session."
+    if [[ -f "$session_file" ]] && ask "Remove \"Plasma (ETEA)\" from the login screen? (needs sudo)" y; then
+        run sudo rm -f "$session_file" && good "Removed."
+    fi
+    if running_here && ask "Stop the running ETEA and bring plasmashell back now?" y; then
+        run pkill -f "qs -p $shell_dir"
+        run systemctl --user start plasma-plasmashell.service
+    fi
+    if [[ -f "$kitty_conf" ]] && grep -qxF -e "$kitty_line" "$kitty_conf" && ask "Stop kitty from wearing the world's colours?" y; then
+        backup "$kitty_conf"
+        grep -vxF -e "$kitty_line" -e "# The world's colours, written by ETEA" "$kitty_conf" | write_file "$kitty_conf"
+        good "kitty keeps its own colours again."
+    fi
+    note "Your settings stay in ~/.config/etea, shared with ETEA Shell on Hyprland."
+    say ""
 }
 
 goodbye() {
     say ""
-    say "  ${bold}You're in orbit.$ink A few keys to start with:"
-    say "  ${sea}Super$ink           the launcher"
-    say "  ${sea}Super + Tab$ink     orbit, then the planets"
-    say "  ${sea}Super + ,$ink       settings"
+    say "  ${bold}Ready for orbit.$ink Log out and pick ${sea}Plasma (ETEA)$ink at the login screen,"
+    say "  or try it right now with ${sea}./install.sh --try$ink. A few keys to start with:"
+    say "  ${sea}Super$ink           the launcher (or Super + Space)"
+    say "  ${sea}Super + I$ink       settings"
     say "  ${sea}Super + /$ink       every shortcut"
+    say "  ${dim}They're KWin shortcuts, changed in System Settings › Shortcuts › KWin.$ink"
     say "  ${dim}Right click the empty sky to add widgets.$ink"
     say ""
 }
 
-if [[ "$mode" == uninstall ]]; then
-    uninstall
-    exit 0
-fi
+case "$mode" in
+    uninstall) uninstall; exit 0 ;;
+    try) try_now; exit 0 ;;
+    back) swap_back; exit 0 ;;
+esac
 
 banner
-check_hyprland || exit 1
+check_plasma || exit 1
 install_packages
-check_rivals
-start_idle=0
-idle_lock
+super_key
+session
 terminal_colours
-autostart
-fingerprint
-start_now
 goodbye

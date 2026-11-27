@@ -1,0 +1,17 @@
+# ETEA in a Plasma session, in place of plasmashell. install.sh fills in where ETEA and qs are.
+[Unit]
+Description=ETEA Shell on Plasma
+PartOf=graphical-session.target
+After=plasma-kwin_wayland.service plasma-ksmserver.service
+StartLimitIntervalSec=60s
+StartLimitBurst=5
+
+[Service]
+ExecCondition="@SHELL_DIR@/scripts/plasma-session.sh"
+ExecStart="@QS@" -p "@SHELL_DIR@"
+Restart=on-failure
+RestartSec=2
+Slice=session.slice
+
+[Install]
+WantedBy=plasma-core.target

@@ -1,0 +1,16 @@
+# The clipboard history ETEA shows on Super + V, fed by cliphist. On Plasma it's usually
+# Klipper's job, but Klipper lives in plasmashell, which doesn't run beside ETEA.
+[Unit]
+Description=ETEA clipboard history on Plasma
+PartOf=graphical-session.target
+After=plasma-kwin_wayland.service
+
+[Service]
+ExecCondition="@SHELL_DIR@/scripts/plasma-session.sh"
+ExecStart=/bin/sh -c 'wl-paste --type text --watch cliphist store & exec wl-paste --type image --watch cliphist store'
+Restart=on-failure
+RestartSec=2
+Slice=background.slice
+
+[Install]
+WantedBy=plasma-core.target
