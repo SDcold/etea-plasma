@@ -4,6 +4,7 @@ import Quickshell
 import qs.config
 import qs.modules.bar
 import qs.modules.settings
+import qs.services
 
 // Six stars across the sky, one per step. The ones you've been through stay lit and
 // threaded together, and at the end they gather into the three stars of ETEA.
@@ -16,7 +17,9 @@ Item {
     property real bloom: 0 // 0 while setting up, 1 once the logo has lit
     readonly property bool ending: step === steps.length
 
-    readonly property var steps: [
+    // On Plasma the lock screen is KWin's, so its step stays out
+    readonly property var steps: allSteps.filter(step => !Compositor.plasma || step.page !== "StepLock.qml")
+    readonly property var allSteps: [
         { label: Lang.t("Langue"), title: Lang.t("Ta langue"), line: Lang.t("Tout le shell la parle, et tu pourras en changer quand tu veux."), page: "StepLanguage.qml" },
         { label: Lang.t("Monde"), title: Lang.t("Choisis ton monde"), line: Lang.t("Chaque planète change le ciel, le sol et les couleurs d'un coup. Regarde derrière."), page: "StepWorld.qml" },
         { label: Lang.t("Barre"), title: Lang.t("Ta barre"), line: Lang.t("Où elle se pose, sa taille, son style, et si elle s'efface."), page: "StepBar.qml" },
@@ -291,7 +294,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Lang.t("Tout se retrouve dans les réglages, sur Super + ,")
+            text: Compositor.plasma ? Lang.t("Tout se retrouve dans les réglages, sur Super + I") : Lang.t("Tout se retrouve dans les réglages, sur Super + ,")
             color: Qt.alpha(Theme.text, 0.65)
             font.family: Theme.font
             font.pixelSize: 13

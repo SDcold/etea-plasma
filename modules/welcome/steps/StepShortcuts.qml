@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services
 
 // The few keys worth knowing on day one
 GridLayout {
@@ -9,7 +10,15 @@ GridLayout {
     rowSpacing: 12
 
     Repeater {
-        model: [
+        // On Plasma, the ones scripts/kwin/etea.js gives KWin
+        model: Compositor.plasma ? [
+            { keys: ["Super"], label: Lang.t("Ouvrir le lanceur") },
+            { keys: ["Super", "1 … 9"], label: Lang.t("Aller à un bureau (raccourcis de KWin)") },
+            { keys: ["Super", "I"], label: Lang.t("Réglages") },
+            { keys: ["Super", "L"], label: Lang.t("Verrouiller") },
+            { keys: ["Super", "/"], label: Lang.t("Tous les raccourcis") },
+            { keys: [Lang.t("Coin de la barre")], label: Lang.t("Ouvrir le panneau de ce côté") }
+        ] : [
             { keys: ["Super"], label: Lang.t("Ouvrir le lanceur") },
             { keys: ["Super", "Tab"], label: Lang.t("Monter en orbite") },
             { keys: ["Super", "1 … 0"], label: Lang.t("Aller à une page") },

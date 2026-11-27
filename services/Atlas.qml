@@ -11,7 +11,10 @@ Singleton {
     id: root
 
     // The pages, in the window's order, each with an id that links use in any language
-    readonly property var pages: [
+    // On Plasma the pages turn, the windows move and the screen locks KWin's way, so the
+    // pages about those stay out
+    readonly property var pages: allPages.filter(page => !Compositor.plasma || !["mouvement", "verrouillage"].includes(page.id))
+    readonly property var allPages: [
         { id: "monde", label: Lang.t("Monde"), page: "WorldPage.qml" },
         { id: "bureau", label: Lang.t("Bureau"), page: "DesktopPage.qml" },
         { id: "barre", label: Lang.t("Barre"), page: "BarPage.qml" },

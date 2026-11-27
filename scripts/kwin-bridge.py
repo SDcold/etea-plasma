@@ -9,7 +9,7 @@
 #       {"layouts": {"codes": [...], "names": [...], "current_idx": n}}
 #   - runs ETEA's IPC when one of its KWin shortcuts is pressed,
 #   - reads commands on stdin and hands them to the script ("desktop 3", "focus <id>",
-#     "close <id>", "state"), or does them itself ("layout next", "layout 2").
+#     "close <id>", "state"), or does them itself ("layout next", "layout 2", "layouts us,fr").
 # When stdin closes (the shell stopped), it takes the script back out of KWin and leaves.
 #   kwin-bridge.py <shell path>
 
@@ -149,6 +149,25 @@ def switch_layout(value):
         warn("can't switch the layout,", error)
 
 
+def set_layouts(codes):
+    """Plasma's keyboard layouts, as Settings › Language picks them: written where System
+    Settings keeps them (kxkbrc), each keeping the variant it had, then KWin is told."""
+    def read(key):
+        result = subprocess.run(["kreadconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", key],
+                                capture_output=True, text=True)
+        return result.stdout.strip().split(",") if result.stdout.strip() else []
+
+    layouts, variants = read("LayoutList"), read("VariantList")
+    kept = {layout: (variants[i] if i < len(variants) else "") for i, layout in enumerate(layouts)}
+    codes = [code for code in codes.split(",") if code]
+    if not codes:
+        return
+    for key, value in (("Use", "true"), ("LayoutList", ",".join(codes)),
+                       ("VariantList", ",".join(kept.get(code, "") for code in codes))):
+        subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", key, value])
+    bus.emit_signal(None, "/Layouts", "org.kde.keyboard", "reloadConfig", None)
+
+
 # --- What the shell asks for ---
 
 def on_input(channel, condition):
@@ -162,6 +181,8 @@ def on_input(channel, condition):
     line = line.strip()
     if line.startswith("layout "):
         switch_layout(line.split(" ", 1)[1])
+    elif line.startswith("layouts "):
+        set_layouts(line.split(" ", 1)[1])
     elif line:
         commands.append(line)
         answer()

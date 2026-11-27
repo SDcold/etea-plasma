@@ -7,8 +7,9 @@ import qs.services
 ColumnLayout {
     id: root
 
-    // The keyboard's languages as Settings sees them: yours once picked, Hyprland's until then
-    readonly property var chosen: Config.keyboardLayouts.length ? Config.keyboardLayouts : Keyboard.layouts
+    // The keyboard's languages as Settings sees them: yours once picked, Hyprland's until then.
+    // Plasma's are always its own, which this page changes.
+    readonly property var chosen: Config.keyboardLayouts.length && !Compositor.plasma ? Config.keyboardLayouts : Keyboard.layouts
     property string search: ""
     readonly property var found: {
         const wanted = search.trim().toLowerCase();

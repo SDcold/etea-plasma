@@ -34,6 +34,11 @@ Singleton {
     }
 
     function choose(list) {
+        // Plasma keeps its own, shared with System Settings
+        if (Compositor.plasma) {
+            Compositor.setLayouts(list);
+            return;
+        }
         Config.keyboardLayouts = list;
         apply();
     }

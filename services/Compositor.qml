@@ -106,6 +106,12 @@ Singleton {
             bridge.ask(`layout ${which}`);
     }
 
+    // Plasma only: the keyboard's layouts, by code, written to Plasma's own settings
+    function setLayouts(codes) {
+        if (plasma)
+            bridge.ask(`layouts ${codes.join(",")}`);
+    }
+
     // Leaving the session, which the compositor ends
     readonly property var quitCommand: niri ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : plasma ? ["qdbus6", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logout"] : ["hyprctl", "dispatch", "hl.dsp.exit()"]
 

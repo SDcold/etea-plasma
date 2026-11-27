@@ -5,7 +5,8 @@ import qs.config
 import qs.modules.bar.menus
 import qs.services
 
-// How the focused window catches the light, and which apps let the sky show through.
+// How the focused window catches the light, and which apps let the sky show through. On
+// Plasma, KWin dresses the windows itself: only the terminal's colours are left here.
 ColumnLayout {
     id: root
 
@@ -26,6 +27,7 @@ ColumnLayout {
     }
 
     SettingSlider {
+        visible: Compositor.hyprland
         key: "windowGlow"
         label: Lang.t("Force de la lueur")
         value: Config.windowGlow
@@ -35,6 +37,7 @@ ColumnLayout {
     }
 
     SettingSlider {
+        visible: Compositor.hyprland
         key: "windowGlowSize"
         label: Lang.t("Taille de la lueur")
         value: Config.windowGlowSize
@@ -45,6 +48,7 @@ ColumnLayout {
     }
 
     SettingSlider {
+        visible: Compositor.hyprland
         key: "windowDim"
         label: Lang.t("Ombre des fenêtres inactives")
         value: Config.windowDim
@@ -55,6 +59,7 @@ ColumnLayout {
     }
 
     SettingSlider {
+        visible: Compositor.hyprland
         key: "traceWidth"
         label: Lang.t("Épaisseur du cadre")
         value: Config.traceWidth
@@ -65,6 +70,7 @@ ColumnLayout {
     }
 
     SettingSlider {
+        visible: Compositor.hyprland
         key: "traceSpacing"
         label: Lang.t("Espace entre les étoiles")
         hint: Lang.t("Plus c'est grand, moins il y a d'étoiles sur le cadre.")
@@ -76,6 +82,7 @@ ColumnLayout {
     }
 
     SettingSlider {
+        visible: Compositor.hyprland
         key: "windowGapOuter"
         label: Lang.t("Marge autour des fenêtres")
         value: Config.windowGapOuter
@@ -86,6 +93,7 @@ ColumnLayout {
     }
 
     SettingSlider {
+        visible: Compositor.hyprland
         key: "windowGapInner"
         label: Lang.t("Espace entre les fenêtres")
         value: Config.windowGapInner
@@ -120,11 +128,13 @@ ColumnLayout {
     }
 
     SettingSection {
+        visible: Compositor.hyprland
         text: Lang.t("Verre")
         words: ["flou", "blur", "transparence", "transparent", "opacité", "opacity", "glass"]
     }
 
     Text {
+        visible: Compositor.hyprland
         Layout.fillWidth: true
         text: Lang.t("Ces applications laissent voir le ciel, flouté, à travers elles. Tout à droite, l'application garde sa propre transparence.")
         wrapMode: Text.WordWrap
@@ -134,7 +144,7 @@ ColumnLayout {
     }
 
     Repeater {
-        model: Config.glassApps
+        model: Compositor.hyprland ? Config.glassApps : []
 
         SettingRow {
             id: glass
@@ -169,7 +179,7 @@ ColumnLayout {
     }
 
     SettingRow {
-        visible: root.openClasses.length > 0
+        visible: Compositor.hyprland && (root.openClasses.length > 0)
         label: Lang.t("Ajouter une application ouverte")
 
         Flow {

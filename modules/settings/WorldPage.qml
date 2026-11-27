@@ -29,6 +29,7 @@ ColumnLayout {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
+            visible: Compositor.hyprland
             text: Lang.t("Tu peux aussi les rejoindre en vrai : Super + Tab deux fois, puis Entrée pour te poser.")
             color: Qt.alpha(Theme.text, 0.65)
             font.family: Theme.font

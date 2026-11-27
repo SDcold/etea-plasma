@@ -63,7 +63,7 @@ ColumnLayout {
             spacing: 2
 
             Text {
-                text: "ETEA Shell"
+                text: "ETEA Plasma"
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: 24
@@ -183,12 +183,12 @@ ColumnLayout {
 
     SettingRow {
         label: Lang.t("Code source")
-        hint: "github.com/SDcold/etea-shell"
+        hint: "github.com/SDcold/etea-plasma"
 
         SettingButton {
             label: Lang.t("Ouvrir")
             quiet: true
-            onPicked: Qt.openUrlExternally("https://github.com/SDcold/etea-shell")
+            onPicked: Qt.openUrlExternally("https://github.com/SDcold/etea-plasma")
         }
     }
 
@@ -199,7 +199,7 @@ ColumnLayout {
         SettingButton {
             label: Lang.t("Écrire")
             quiet: true
-            onPicked: Qt.openUrlExternally("https://github.com/SDcold/etea-shell/issues")
+            onPicked: Qt.openUrlExternally("https://github.com/SDcold/etea-plasma/issues")
         }
     }
 
@@ -211,7 +211,7 @@ ColumnLayout {
     Text {
         Layout.fillWidth: true
         Layout.topMargin: 6
-        text: Lang.t("Fait main avec Quickshell, pour Hyprland. Merci à tous ceux qui l'essaient.")
+        text: Lang.t("Fait main avec Quickshell, pour KDE Plasma, d'après ETEA Shell pour Hyprland. Merci à tous ceux qui l'essaient.")
         wrapMode: Text.Wrap
         color: Qt.alpha(Theme.text, 0.5)
         font.family: Theme.font
